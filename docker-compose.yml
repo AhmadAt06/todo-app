@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      STUDENT_ID: ${STUDENT_ID:-change-me}
+      STUDENT_ID: ${STUDENT_ID:-20222022607,20222022633}
     labels:
       logging: promtail
 
