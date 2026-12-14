@@ -1,0 +1,18 @@
+groups:
+  - name: todo-app
+    rules:
+      - alert: AppDown
+        expr: up{job="todo-app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Todo app is not responding"
+
+      - alert: TooManyErrors
+        expr: sum(rate(http_requests_total{status="4xx"}[1m])) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 0.5 client errors per second in the last minute"
