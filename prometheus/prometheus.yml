@@ -10,3 +10,5 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["app:8000"]
+        labels:
+          team: "Ahmad Ataya (20222022607) & Elıs Azmioğlu (20222022633)"
