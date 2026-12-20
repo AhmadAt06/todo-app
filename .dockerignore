@@ -1,0 +1,16 @@
+.git
+.github
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.env
+tests/
+grafana/
+prometheus/
+promtail/
+scripts/
+docker-compose.yml
+requirements-dev.txt
+README.md
