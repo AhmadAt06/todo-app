@@ -6,6 +6,7 @@ groups:
         for: 30s
         labels:
           severity: critical
+          team: "Ahmad Ataya (20222022607) & Elıs Azmioğlu (20222022633)"
         annotations:
           summary: "Todo app is not responding"
 
@@ -14,5 +15,6 @@ groups:
         for: 1m
         labels:
           severity: warning
+          team: "Ahmad Ataya (20222022607) & Elıs Azmioğlu (20222022633)"
         annotations:
           summary: "More than 0.5 client errors per second in the last minute"
