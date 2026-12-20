@@ -1,5 +1,8 @@
 FROM python:3.12-slim
 
+# Shown as the package description on GitHub.
+LABEL org.opencontainers.image.description="Simple to-do API - Ahmad Ataya (20222022607) & Elıs Azmioğlu (20222022633)"
+
 WORKDIR /app
 
 # Install dependencies first so Docker can cache this layer.

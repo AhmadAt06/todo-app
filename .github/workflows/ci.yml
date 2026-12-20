@@ -51,6 +51,8 @@ jobs:
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
+          # Push a single image so GitHub can read the description label.
+          provenance: false
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
