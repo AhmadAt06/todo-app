@@ -97,3 +97,63 @@ docker pull ghcr.io/ahmadat06/todo-app:latest
 ```
 
 Logging in to the registry uses the `GITHUB_TOKEN` that GitHub gives the workflow, so there are no passwords in the repo.
+
+## Monitoring
+
+The app exposes metrics on `/metrics`. Prometheus scrapes it every 5 seconds (`prometheus/prometheus.yml`).
+
+Metrics we use:
+
+- `http_requests_total`: number of requests, by endpoint and status (`2xx`, `4xx`)
+- `http_request_duration_seconds`: how long requests take
+- `todos_total`: how many todos are stored right now
+
+Grafana loads the data sources and the dashboard from files in `grafana/`, so there is nothing to set up by hand. The dashboard opens as the home page and has six panels:
+
+- Requests per second
+- Response time (95th percentile)
+- Todos right now
+- Errors (4xx) in the last 15 minutes
+- App status (UP / DOWN)
+- App logs from Loki
+
+### Alerts
+
+Two alert rules are in `prometheus/alerts.yml`. You can see them at http://localhost:9090/alerts.
+
+| Alert | When it fires |
+| --- | --- |
+| `AppDown` | Prometheus cannot reach the app for 30 seconds |
+| `TooManyErrors` | More than 0.5 client errors (4xx) per second for 1 minute |
+
+### Generating traffic
+
+The dashboard is empty until the app gets some requests. This script sends normal requests and some bad ones (empty titles, ids that do not exist):
+
+```bash
+./scripts/traffic.sh 100
+```
+
+The number is how many rounds to run. With enough rounds, `TooManyErrors` starts firing.
+
+## Logs
+
+The app writes one JSON line per log, with `time`, `level`, `message` and `student_id`:
+
+```json
+{"time": "2026-12-20T14:31:07+00:00", "level": "warning", "message": "tried to create a todo with an empty title", "student_id": "20222022607,20222022633"}
+```
+
+- `info`: a todo was listed, created, updated or deleted
+- `warning`: someone tried to use an empty title
+- `error`: a todo id was not found
+
+Promtail reads the logs of containers that have the label `logging=promtail` and sends them to Loki. It also turns the `level` field into a label, so we can filter by it.
+
+To search the logs, open Grafana, go to **Explore** and pick **Loki**. Some queries:
+
+```
+{container="todo-app"}                      all app logs
+{container="todo-app", level="error"}       only errors
+{container="todo-app"} |= "empty"           logs that contain "empty"
+```
